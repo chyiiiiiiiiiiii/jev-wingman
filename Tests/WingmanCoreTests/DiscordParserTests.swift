@@ -17,9 +17,9 @@ private let hoverBar = el("AXGroup", cls: ["buttonContainer_c19a55"], y: 120, [
 ])
 
 private let firstMessage = el("AXGroup", cls: ["messageListItem__5126c"], y: 100, [
-    el("AXGroup", cls: ["message__5126c", "cozyMessage__5126c", "groupStart__5126c"], desc: "Evan …", y: 100),
+    el("AXGroup", cls: ["message__5126c", "cozyMessage__5126c", "groupStart__5126c"], desc: "Sam …", y: 100),
     el("AXHeading", cls: ["header_c19a55"], y: 100, [
-        el("AXButton", cls: ["username_c19a55", "usernameColorOnName_c19a55"], title: "Evan", y: 100),
+        el("AXButton", cls: ["username_c19a55", "usernameColorOnName_c19a55"], title: "Sam", y: 100),
         el("AXGroup", cls: ["timestamp_c19a55", "timestampInline_c19a55"], y: 100, [text("凌晨 1:23", y: 100)]),
     ]),
     el("AXGroup", cls: ["markup__75297", "messageContent_c19a55"], y: 120, [text("新的語音模型出來了，大家試了嗎？", y: 120)]),
@@ -35,7 +35,7 @@ private let divider = el("AXSplitter", cls: ["divider__5126c", "hasContent__5126
 private let reply = el("AXGroup", cls: ["messageListItem__5126c"], y: 350, [
     el("AXGroup", cls: ["message__5126c", "cozyMessage__5126c", "groupStart__5126c"], y: 350),
     el("AXGroup", cls: ["repliedMessage_c19a55"], y: 350, [
-        el("AXButton", cls: ["username_c19a55"], title: "@Evan", y: 350),
+        el("AXButton", cls: ["username_c19a55"], title: "@Sam", y: 350),
         el("AXGroup", cls: ["repliedTextContent_c19a55", "markup__75297", "messageContent_c19a55"], y: 350,
            [text("新的語音模型出來了，大家試了嗎？", y: 350)]),
     ]),
@@ -60,7 +60,7 @@ private func window(focusedComposer: Bool = false) -> UINode {
            [firstMessage, divider, reply, followUp]),
         el("AXTextArea", cls: ["markup__75297", "editor__1b31f", "slateTextArea_ec4baf"], value: "", desc: "傳訊息到 💡｜閒聊",
            x: 360, y: 800, w: 600, focused: focusedComposer, handle: 9),
-        el("AXList", cls: ["members_c8ffbb"], title: "成員", x: 1000, y: 90, w: 200, [text("Evan", y: 150, x: 1040)]),
+        el("AXList", cls: ["members_c8ffbb"], title: "成員", x: 1000, y: 90, w: 200, [text("Sam", y: 150, x: 1040)]),
     ])
 }
 
@@ -70,7 +70,7 @@ private func window(focusedComposer: Bool = false) -> UINode {
     #expect(convo?.title == "💡｜閒聊")
     #expect(convo?.composerHandle == 9)
     #expect(convo?.messages == [
-        ChatMessage(sender: "Evan", time: "凌晨 1:23", text: "新的語音模型出來了，大家試了嗎？\n[圖片]", isMe: false),
+        ChatMessage(sender: "Sam", time: "凌晨 1:23", text: "新的語音模型出來了，大家試了嗎？\n[圖片]", isMe: false),
         ChatMessage(sender: "Yii", time: "中午 12:05", text: "試了，STT 的部分很準", isMe: true),
         ChatMessage(sender: "Yii", time: nil, text: "但中英夾雜會卡", isMe: true),
     ])

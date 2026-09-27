@@ -43,17 +43,17 @@ private func window(_ children: [UINode], title: String = "開發 (頻道) - Mon
 
 @Test func channelMessagesCarrySenderTimeTextAndWhoIsMe() {
     let tree = window([header("#開發")]
-        + message("christine", time: "9月25日 晚上9:03:12", "Android 那個跳頁的 bug 修好了嗎？", y: 200)
-        + message("Yuli", time: "9月25日 晚上9:05:40", "修好了，在跑測試", y: 260)
+        + message("Mia", time: "9月25日 晚上9:03:12", "Android 那個跳頁的 bug 修好了嗎？", y: 200)
+        + message("Leo", time: "9月25日 晚上9:05:40", "修好了，在跑測試", y: 260)
         + [composer()])
 
-    let convo = SlackParser.parse(window: tree, myName: "Yuli")
+    let convo = SlackParser.parse(window: tree, myName: "Leo")
 
     #expect(convo == Conversation(
         title: "#開發", isThread: false,
         messages: [
-            ChatMessage(sender: "christine", time: "9月25日 晚上9:03:12", text: "Android 那個跳頁的 bug 修好了嗎？", isMe: false),
-            ChatMessage(sender: "Yuli", time: "9月25日 晚上9:05:40", text: "修好了，在跑測試", isMe: true),
+            ChatMessage(sender: "Mia", time: "9月25日 晚上9:03:12", text: "Android 那個跳頁的 bug 修好了嗎？", isMe: false),
+            ChatMessage(sender: "Leo", time: "9月25日 晚上9:05:40", text: "修好了，在跑測試", isMe: true),
         ],
         draft: "", composerHandle: 7, composerFrame: CGRect(x: 360, y: 780, width: 420, height: 40)))
 }
@@ -66,7 +66,7 @@ private func window(_ children: [UINode], title: String = "開發 (頻道) - Mon
                      [el("AXStaticText", value: "今天", r(110))])
     let body = [
         el("AXGroup", cls: ["p-rich_text_section"], r(160), [
-            el("AXLink", cls: ["c-link", "c-member_slug"], title: "@Yuli", r(160), [el("AXStaticText", value: "@Yuli", r(160))]),
+            el("AXLink", cls: ["c-link", "c-member_slug"], title: "@Leo", r(160), [el("AXStaticText", value: "@Leo", r(160))]),
             el("AXStaticText", value: " 可以幫我看一下嗎", r(160))]),
         el("AXGroup", cls: ["p-rich_text_section"], r(180), [el("AXStaticText", value: "客戶很急", r(180))]),
         el("AXGroup", cls: ["c-message_kit__file"], r(200), [
@@ -80,12 +80,12 @@ private func window(_ children: [UINode], title: String = "開發 (頻道) - Mon
             el("AXButton", cls: ["c-icon_button"], title: "在對話串中回覆", r(150), [el("AXStaticText", value: "回覆", r(150))])]),
     ]
     let tree = window([header("#開發"), tabs, divider]
-        + message("christine", time: "今天 上午10:00", "", y: 130).dropLast() + body + [composer()])
+        + message("Mia", time: "今天 上午10:00", "", y: 130).dropLast() + body + [composer()])
 
-    let convo = SlackParser.parse(window: tree, myName: "Yuli")
+    let convo = SlackParser.parse(window: tree, myName: "Leo")
 
     #expect(convo?.messages == [
-        ChatMessage(sender: "christine", time: "今天 上午10:00", text: "@Yuli 可以幫我看一下嗎\n客戶很急\n[檔案] IMG_1234.png"),
+        ChatMessage(sender: "Mia", time: "今天 上午10:00", text: "@Leo 可以幫我看一下嗎\n客戶很急\n[檔案] IMG_1234.png"),
     ])
 }
 
@@ -94,26 +94,26 @@ private func window(_ children: [UINode], title: String = "開發 (頻道) - Mon
         let alsoSend = el("AXCheckBox", cls: ["c-input_checkbox"], title: "也傳送到 #開發",
                           CGRect(x: 590, y: 830, width: 16, height: 16))
         return window([header("#開發", x: 200)]
-            + message("christine", time: "上午9:00", "早安", x: 240, y: 200)
+            + message("Mia", time: "上午9:00", "早安", x: 240, y: 200)
             + [composer(x: 200, width: 360, focused: channelFocused, handle: 1)]
-            + message("christine", time: "上午9:10", "這個 PR 可以今天合嗎？", x: 600, y: 200)
-            + message("Yuli", time: "上午9:12", "我看一下", x: 600, y: 260)
-            + message("christine", time: "上午9:30", "有結果了嗎", x: 600, y: 320)
+            + message("Mia", time: "上午9:10", "這個 PR 可以今天合嗎？", x: 600, y: 200)
+            + message("Leo", time: "上午9:12", "我看一下", x: 600, y: 260)
+            + message("Mia", time: "上午9:30", "有結果了嗎", x: 600, y: 320)
             + [el("AXTextArea", cls: ["ql-editor", "ql-blank"], desc: "回覆…",
                   CGRect(x: 580, y: 780, width: 210, height: 40), focused: threadFocused, handle: 2), alsoSend])
     }
 
-    let thread = SlackParser.parse(window: tree(channelFocused: false, threadFocused: true), myName: "Yuli")
+    let thread = SlackParser.parse(window: tree(channelFocused: false, threadFocused: true), myName: "Leo")
     #expect(thread?.isThread == true)
     #expect(thread?.composerHandle == 2)
     #expect(thread?.messages.map(\.text) == ["這個 PR 可以今天合嗎？", "我看一下", "有結果了嗎"])
     #expect(thread?.awaitingReply == true)
 
-    let channel = SlackParser.parse(window: tree(channelFocused: true, threadFocused: false), myName: "Yuli")
+    let channel = SlackParser.parse(window: tree(channelFocused: true, threadFocused: false), myName: "Leo")
     #expect(channel?.isThread == false)
     #expect(channel?.composerHandle == 1)
     #expect(channel?.messages.map(\.text) == ["早安"])
 
-    let unfocused = SlackParser.parse(window: tree(channelFocused: false, threadFocused: false), myName: "Yuli")
+    let unfocused = SlackParser.parse(window: tree(channelFocused: false, threadFocused: false), myName: "Leo")
     #expect(unfocused?.composerHandle == 2)
 }

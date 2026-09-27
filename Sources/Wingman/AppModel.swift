@@ -30,6 +30,8 @@ final class AppModel: ObservableObject {
     private var workTask: Task<Void, Never>?
     private var noteTask: Task<Void, Never>?
     private var generation = 0            // drafts streaming in for an older request are dropped
+    private var draftedFor = ""           // the chat title the drafts on screen were written for
+    private var lastRead: (title: String, messages: [ChatMessage]) = ("", [])
 
     private var brain: Brain { Brain(settings: settings, app: app) }
 
@@ -59,16 +61,16 @@ final class AppModel: ObservableObject {
         chatInFront = true
         conversation = Conversation(
             title: "#開發", isThread: true,
-            messages: [ChatMessage(sender: "Connie", time: "中午 12:39", text: "STT 應否用 gemini transcribe?")],
+            messages: [ChatMessage(sender: "Mia", time: "中午 12:39", text: "API 文件今天來得及更新嗎？")],
             draft: "", composerHandle: -1, composerFrame: CGRect(x: 0, y: 0, width: 560, height: 40))
         judgment = Judgment(intent: "問資訊", intentConfidence: 0.9, needsReply: 0.8, urgency: 1.2,
                             strategies: [])
         self.phase = phase
         if drafts > 0 {
             candidates = [
-                Candidate(strategy: "直接答應", text: "可以啊，Gemini transcribe 拿來轉歌詞其實還行，你要不要先丟一首來試試看？", score: 0.12),
-                Candidate(strategy: "簡短回應", text: "原來是 zenly，了解", score: 0.17),
-                Candidate(strategy: "表達感謝", text: "謝啦還特地去查，長知識了", score: 0.71),
+                Candidate(strategy: "直接答應", text: "可以，我下午把新的欄位補上，好了再跟你說", score: 0.12),
+                Candidate(strategy: "簡短回應", text: "今天來得及", score: 0.17),
+                Candidate(strategy: "表達感謝", text: "謝謝提醒，我現在就改", score: 0.71),
             ].prefix(drafts).map { scored ? $0 : Candidate(strategy: $0.strategy, text: $0.text) }
         }
     }
@@ -89,6 +91,9 @@ final class AppModel: ObservableObject {
         }
         conversation = convo
         guard let convo else { return }
+        // Only messages that came in while this chat was open count; opening it or scrolling back does not.
+        let arrived = convo.title == lastRead.title ? Arrivals.new(since: lastRead.messages, in: convo.messages) : []
+        lastRead = (convo.title, convo.messages)
         let print = fingerprint(convo)
         guard print != seenFingerprint else { return }
         seenFingerprint = print
@@ -99,8 +104,10 @@ final class AppModel: ObservableObject {
             candidates = []
             judgment = nil
         }
-        // Prefetch once the other side's message has sat still, so ⌥Space opens instantly.
-        guard convo.awaitingReply, !settings.paused, !panelShown else { return }
+        // Prefetch once the other side's message has sat still, so ⌥Space opens instantly. With
+        // automatic analysis off, nothing leaves the Mac until the shortcut is pressed.
+        guard arrived.contains(where: { !$0.isMe }), convo.awaitingReply, !settings.paused, settings.autoAnalyze,
+              !panelShown else { return }
         settleTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled, let self, self.seenFingerprint == print else { return }
@@ -117,6 +124,7 @@ final class AppModel: ObservableObject {
         guard let convo = conversation else { return }
         workTask?.cancel()
         generation += 1
+        draftedFor = convo.title
         let print = fingerprint(convo)
         shownFingerprint = print
         // ⌥Space after a skipped prefetch: Jev already read this exact conversation.
@@ -138,7 +146,7 @@ final class AppModel: ObservableObject {
                     guard !Task.isCancelled else { return }
                     self.judgment = judgment
                     self.judgedFingerprint = print
-                    Log.write("judge \(Int(Date().timeIntervalSince(started) * 1000))ms intent=\(judgment.intent)")
+                    Log.write("judge \(Int(Date().timeIntervalSince(started) * 1000))ms")
                 } catch {
                     // Writing without Jev's picks still helps.
                     Log.write("judge failed: \(error.localizedDescription)")
@@ -182,6 +190,7 @@ final class AppModel: ObservableObject {
         workTask?.cancel()
         let previous = candidates
         generation += 1
+        draftedFor = convo.title
         let current = generation
         phase = .thinking
         candidates = []
@@ -254,12 +263,12 @@ final class AppModel: ObservableObject {
     }
 
     func insert(_ index: Int) {
-        guard candidates.indices.contains(index), let pid = chatPID, let convo = conversation else { return }
+        guard candidates.indices.contains(index), let pid = chatPID else { return }
         let text = candidates[index].text
-        let app = app
+        let app = app, chat = draftedFor
         closePanel()
         Task { [weak self] in
-            let outcome = await Inserter.insert(text, app: app, expectedTitle: convo.title, pid: pid)
+            let outcome = await Inserter.insert(text, app: app, expectedTitle: chat, pid: pid)
             self?.flash(outcome.message)
         }
     }

@@ -3,7 +3,7 @@
 
     scripts/bench-writers.py [model ...]
 
-Uses OPENROUTER_API_KEY, or the key Wingman stored in the Keychain (macOS asks once).
+Uses OPENROUTER_API_KEY from the environment.
 Prints a summary table and writes every draft to build/bench-writers.md.
 "Non-Taiwan" counts the spots OpenCC's s2twp rewrites: simplified glyphs and mainland
 wording (視頻→影片, 數據→資料). It over-reaches on a few words (權限→許可權), so read the drafts.
@@ -43,8 +43,8 @@ RULES = """你替使用者（「我」）起草要在 Slack 回給同事的訊�
 - 只輸出 JSON 陣列，不要其他文字：[{"strategy": "<回法>", "text": "<回覆>"}]"""
 
 SCENARIOS = {
-    "催發版": (["christine：Android 那個跳頁的 bug 修好了嗎？客戶今天又來問了", "Yuli（我）：修好了，在跑測試",
-              "christine：那今天下班前可以發版嗎？我要回覆客戶時間"],
+    "催發版": (["Mia：Android 那個跳頁的 bug 修好了嗎？客戶今天又來問了", "Leo（我）：修好了，在跑測試",
+              "Mia：那今天下班前可以發版嗎？我要回覆客戶時間"],
              ["給進度和時間：說明目前狀態並給出預估時間", "答應但附條件：可以，但說明前提、風險或需要的東西",
               "直接答應：同意並給出明確承諾"]),
     "客訴": (["Kevin：上次那份月報的營收數字又錯了，客戶很不爽", "Kevin：到底是誰負責的？這已經第二次了"],
@@ -59,18 +59,16 @@ SCENARIOS = {
 
 
 def api_key() -> str:
+    # Environment only: reading Wingman's Keychain item from a script invites an "Always Allow" that lets
+    # any local process read the key silently afterwards.
     if key := os.environ.get("OPENROUTER_API_KEY"):
         return key
-    out = subprocess.run(["security", "find-generic-password", "-s", "com.moniit.wingman", "-a", "openrouter", "-w"],
-                         capture_output=True, text=True)
-    if out.returncode != 0 or not out.stdout.strip():
-        sys.exit("No OpenRouter key: set OPENROUTER_API_KEY or save it in Wingman's settings.")
-    return out.stdout.strip()
+    sys.exit("Set OPENROUTER_API_KEY for this run (e.g. OPENROUTER_API_KEY=sk-or-… scripts/bench-writers.py).")
 
 
 def prompt(lines: list[str], strategies: list[str]) -> str:
     asks = "\n".join(f"- {s}" for s in strategies)
-    return (f"Slack 頻道 #開發\n我的名字：Yuli\n最近的對話（由舊到新）：\n" + "\n".join(lines)
+    return (f"Slack 頻道 #開發\n我的名字：Leo\n最近的對話（由舊到新）：\n" + "\n".join(lines)
             + f"\n\n請依照下面每一種回法各寫一則回覆，順序不變：\n{asks}")
 
 
