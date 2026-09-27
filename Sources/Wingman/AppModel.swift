@@ -67,8 +67,8 @@ final class AppModel: ObservableObject {
         if drafts > 0 {
             candidates = [
                 Candidate(strategy: "直接答應", text: "可以啊，Gemini transcribe 拿來轉歌詞其實還行，你要不要先丟一首來試試看？", score: 0.12),
-                Candidate(strategy: "先問用途", text: "你說的 Gemini transcribe 是想直接轉歌詞，還是要做整首的 STT？用途不太一樣測法也不同", score: 0.71),
-                Candidate(strategy: "提醒音源", text: "可以試，但背景音樂太大或合唱的話辨識率會掉，先挑一兩首乾淨的來測比較準", score: 0.17),
+                Candidate(strategy: "簡短回應", text: "原來是 zenly，了解", score: 0.17),
+                Candidate(strategy: "表達感謝", text: "謝啦還特地去查，長知識了", score: 0.71),
             ].prefix(drafts).map { scored ? $0 : Candidate(strategy: $0.strategy, text: $0.text) }
         }
     }
