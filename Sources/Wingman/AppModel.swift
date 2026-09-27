@@ -55,7 +55,7 @@ final class AppModel: ObservableObject {
     }
 
     /// Sample state for `Wingman --render`, so panel changes can be looked at before shipping.
-    func loadSample(phase: Phase, drafts: Int = 3) {
+    func loadSample(phase: Phase, drafts: Int = 3, scored: Bool = true) {
         chatInFront = true
         conversation = Conversation(
             title: "#開發", isThread: true,
@@ -69,7 +69,7 @@ final class AppModel: ObservableObject {
                 Candidate(strategy: "直接答應", text: "可以啊，Gemini transcribe 拿來轉歌詞其實還行，你要不要先丟一首來試試看？", score: 0.12),
                 Candidate(strategy: "先問用途", text: "你說的 Gemini transcribe 是想直接轉歌詞，還是要做整首的 STT？用途不太一樣測法也不同", score: 0.71),
                 Candidate(strategy: "提醒音源", text: "可以試，但背景音樂太大或合唱的話辨識率會掉，先挑一兩首乾淨的來測比較準", score: 0.17),
-            ].prefix(drafts).map { phase == .ready ? $0 : Candidate(strategy: $0.strategy, text: $0.text) }
+            ].prefix(drafts).map { scored ? $0 : Candidate(strategy: $0.strategy, text: $0.text) }
         }
     }
 
@@ -162,7 +162,8 @@ final class AppModel: ObservableObject {
                 }
                 guard !Task.isCancelled else { return }
                 withAnimation(Motion.reveal) {
-                    self.candidates = Array(written.prefix(3))
+                    let final = Array(written.prefix(3))
+                    if final.map(\.text) != self.candidates.map(\.text) { self.candidates = final }
                     self.phase = .ready
                 }
                 Log.write("suggest \(Int(Date().timeIntervalSince(started) * 1000))ms candidates=\(written.count)")
@@ -191,8 +192,11 @@ final class AppModel: ObservableObject {
                     await self.show(drafts, for: current)
                 }
                 guard !Task.isCancelled else { return }
-                self.candidates = Array(written.prefix(3))
-                self.phase = .ready
+                withAnimation(Motion.reveal) {
+                    let final = Array(written.prefix(3))
+                    if final.map(\.text) != self.candidates.map(\.text) { self.candidates = final }
+                    self.phase = .ready
+                }
                 self.direction = ""
                 await self.rankCandidates(convo)
             } catch {
@@ -218,7 +222,9 @@ final class AppModel: ObservableObject {
         do {
             let scores = try await brain.rank(convo, drafts: drafts)
             guard !Task.isCancelled, candidates.map(\.text) == drafts else { return }
-            for index in candidates.indices { candidates[index].score = scores[index] }
+            withAnimation(.easeOut(duration: 0.22)) {
+                for index in candidates.indices { candidates[index].score = scores[index] }
+            }
             Log.write("rank \(Int(Date().timeIntervalSince(started) * 1000))ms")
         } catch {
             Log.write("rank failed: \(error.localizedDescription)")
