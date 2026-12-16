@@ -86,7 +86,7 @@ scripts/log-stats.py --days 7                                      # suggestion 
 build/Wingman.app/Contents/MacOS/Wingman --try-panel              # the panel live over a made-up chat, to try its keys
 ```
 
-- `Sources/WingmanCore`: pure logic with tests (Slack, Discord, Messenger, Instagram and Threads parsers, which web pages are read, OCR bubble parser, Jev and LLM decoders, language and safety rules, the sounds).
+- `Sources/WingmanCore`: pure logic with tests (Slack, Discord, Messenger, Instagram and Threads parsers, which web pages are read, OCR bubble parser and the LINE and Telegram pixel sampling, Jev and LLM decoders, language and safety rules, the sounds).
 - `Sources/Wingman`: the app (readers, panels, settings, typing).
 - Interface text goes through `L("…")`, keyed by its Traditional Chinese original. Add translations to `Resources/i18n/<language>.json`; `scripts/localize.py` runs during the build and stops it if a translation or placeholder is missing.
 

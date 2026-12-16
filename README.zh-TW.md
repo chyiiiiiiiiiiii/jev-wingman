@@ -93,7 +93,7 @@ scripts/log-stats.py --days 7                                      # 從紀錄�
 build/Wingman.app/Contents/MacOS/Wingman --try-panel              # 用假對話開一個真的面板，試按鍵和焦點
 ```
 
-- `Sources/WingmanCore`：純邏輯，都有測試（Slack、Discord、Messenger、Instagram、Threads 的解析、哪些網頁可以讀、截圖辨識的氣泡分析、Jev 與 LLM 回應的解碼、語言與安全規則、音效）。
+- `Sources/WingmanCore`：純邏輯，都有測試（Slack、Discord、Messenger、Instagram、Threads 的解析、哪些網頁可以讀、截圖辨識的氣泡分析與 LINE、Telegram 的像素取樣、Jev 與 LLM 回應的解碼、語言與安全規則、音效）。
 - `Sources/Wingman`：App 本身（讀取、面板、設定、填入）。
 - 介面文字一律包在 `L("…")` 裡，以繁中原文當作查詢的鑰匙。翻譯寫在 `Resources/i18n/<語言>.json`；建置時會跑 `scripts/localize.py`，缺翻譯或格式符號對不上就停止建置。
 
